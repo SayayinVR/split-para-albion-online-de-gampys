@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMPI RUSH - Mini Juego de Sorteos MMORPG</title>
+    <style>
+        /* ==================== ESTILOS GENERALES Y TEMAS ==================== */
+        :root {
+            --bg-main: #0f141d;
+            --bg-card: #18202c;
+            --bg-card-hover: #222d3d;
+            --accent-gold: #f59e0b;
+            --accent-gold-glow: rgba(245, 158, 11, 0.4);
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border-color: #2e3b4e;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --game-height: 520px;
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --bg-card-hover: #e2e8f0;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* ==================== STRUCTURA PRINCIPAL ==================== */
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px var(--accent-gold-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-title span {
+            color: var(--text-primary);
+        }
+
+        .controls-top {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== COMPONENTES BOTONES ==================== */
+        .btn {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 2px 10px var(--accent-gold-glow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            border: none;
+            font-weight: 800;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 0 15px var(--accent-gold-glow);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--accent-red);
+            color: #fca5a5;
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-red);
+            color: #fff;
+        }
+
+        /* ==================== PANEL DEL JUEGO ==================== */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar h2 {
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-gold);
+        }
+
+        /* ==================== MINIJUEGO ARENA ==================== */
+        .game-viewport {
+            position: relative;
+            background: #111827;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            height: var(--game-height);
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+        }
+
+        canvas#gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* OVERLAY COUNTDOWN */
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 20, 29, 0.85);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .countdown-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .countdown-text {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            text-shadow: 0 0 30px var(--accent-gold-glow);
+            animation: pulseText 0.8s infinite alternate;
+        }
+
+        .countdown-subtext {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        @keyframes pulseText {
+            0% {
+                transform: scale(0.9);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* HUD & BARRA DE LÍDERES */
+        .hud-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .hud-card {
+            background: rgba(24, 32, 44, 0.85);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .hud-leader {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent-gold);
+        }
+
+        .hud-timer {
+            color: #38bdf8;
+        }
+
+        /* ==================== MODALES ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 550px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+            font-weight: 800;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        /* CELEBRACIÓN DE GANADOR */
+        .winner-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .winner-crown {
+            font-size: 4rem;
+            animation: bounceCrown 1s infinite alternate;
+        }
+
+        .winner-name {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            text-shadow: 0 0 20px var(--accent-gold-glow);
+            margin: 10px 0;
+        }
+
+        .winner-score {
+            font-size: 1.2rem;
+            color: var(--accent-green);
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounceCrown {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                transform: translateY(-10px) scale(1.1);
+            }
+        }
+
+        /* FORMULARIOS DE CONFIGURACIÓN */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-row label {
+            font-weight: 600;
+        }
+
+        .setting-row input[type="range"] {
+            width: 150px;
+        }
+
+        /* TABLAS DE HISTORIAL */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table th {
+            color: var(--accent-gold);
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 16px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        footer strong {
+            color: var(--accent-gold);
+        }
+
+        /* Glow para el HUD del Premio */
+        #hudPrize {
+            background: rgba(245, 158, 11, 0.15);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+
+        /* Animación de texto Combo Arcade */
+        @keyframes popupCombo {
+            0% {
+                transform: scale(0.5) translateY(0);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.3) translateY(-15px);
+            }
+
+            100% {
+                transform: scale(1) translateY(-30px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- ENCABEZADO -->
+        <header>
+            <div class="brand-title">
+                ⚡ GAMPI <span>RUSH</span>
+            </div>
+            <div class="controls-top">
+                <button class="btn" id="btnSoundToggle" title="Activar/Desactivar Sonido">🔊 Sonido</button>
+                <button class="btn" id="btnSettings">⚙️ Configuración</button>
+                <button class="btn" id="btnHistory">📜 Historial</button>
+                <button class="btn" id="btnInfo">ℹ️ Info</button>
+                <button class="btn" id="btnFullscreen">📺 Pantalla Completa</button>
+            </div>
+        </header>
+
+        <!-- LAYOUT PRINCIPAL -->
+        <div class="main-layout">
+            <!-- PANEL IZQUIERDO: JUGADORES Y BOTONES -->
+            <div class="sidebar">
+                <h2>Jugadores (1 por línea)</h2>
+                <textarea id="playerList"
+                    placeholder="Ingresa los nombres aquí...&#10;Adriano&#10;Carlos&#10;Pedro&#10;Juan&#10;Miguel"></textarea>
+
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-danger" id="btnClearList" style="flex: 1;">Limpiar</button>
+                    <button class="btn" id="btnLoadDemo" style="flex: 1;">Demo 20</button>
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="font-size: 0.85rem; font-weight: bold; color: var(--accent-gold);">🎁 PREMIO DEL
+                        SORTEO:</label>
+                    <input type="text" id="prizeInput" placeholder="Ej: Set 8.3 / 10M Loot"
+                        style="width:100%; padding:8px; background:var(--bg-main); border:1px solid var(--border-color); color:#fff; border-radius:6px; margin-top:4px;">
+                </div>
+
+                <button class="btn btn-primary" id="btnStartGame"
+                    style="padding: 14px; font-size: 1.1rem; margin-top: 8px;">
+                    🚀 INICIAR SORTEO
+                </button>
+            </div>
+
+            <!-- PANEL DERECHO: MINIJUEGO CANVAS -->
+            <div class="game-viewport" id="gameViewport">
+                <!-- HUD INTERNO -->
+                <div class="hud-overlay">
+                    <div class="hud-card" id="hudPrize" style="color: #fbbf24; border-color: #f59e0b;">🎁 Premio: Sin
+                        especificar</div>
+                    <div class="hud-card hud-timer" id="hudTimer">⏱️ Tiempo: 00:00</div>
+                    <div class="hud-card hud-leader" id="hudLeader">👑 Líder: -- (0)</div>
+                </div>
+
+                <!-- OVERLAY CONTEO REGRESIVO -->
+                <div class="countdown-overlay" id="countdownOverlay">
+                    <div class="countdown-text" id="countdownText">3</div>
+                    <div class="countdown-subtext" id="countdownSubtext">¡PREPARADOS!</div>
+                </div>
+
+                <!-- CANVAS DE RENDIMIENTO DEL JUEGO -->
+                <canvas id="gameCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- FIRMA -->
+        <footer>
+            GAMPI RUSH &copy; 2026 | Sistema de Sorteos Estilo MMORPG | <strong>Creado por SayayinVR</strong>
+        </footer>
+    </div>
+
+    <!-- MODAL HISTORIAL -->
+    <div class="modal-backdrop" id="modalHistory">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">📜 Historial de Sorteos</div>
+                <button class="modal-close" class="btnCloseModal">&times;</button>
+            </div>
+            <div id="historyContent">
+                <p style="color: var(--text-secondary);">No hay sorteos registrados aún.</p>
+            </div>
+            <div style="margin-top: 16px; text-align: right;">
+                <button class="btn btn-danger" id="btnClearHistory">Borrar Historial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN -->
+    <div class="modal-backdrop" id="modalSettings">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ Configuración del Juego</div>
+                <button class="modal-close" class="btnCloseModal">&times;</button>
+            </div>
+            <div class="setting-row">
+                <label for="cfgDuration">Duración de Carrera (segundos):</label>
+                <input type="range" id="cfgDuration" min="30" max="180" value="60" step="5">
+                <span id="cfgDurationVal">60s</span>
+            </div>
+            <div class="setting-row">
+                <label for="cfgVolume">Volumen de Efectos:</label>
+                <input type="range" id="cfgVolume" min="0" max="100" value="70">
+                <span id="cfgVolumeVal">70%</span>
+            </div>
+            <div class="setting-row">
+                <label for="cfgParticles">Densidad de Partículas:</label>
+                <select id="cfgParticles" class="btn">
+                    <option value="low">Baja</option>
+                    <option value="medium" selected>Media</option>
+                    <option value="high">Alta</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label for="cfgTheme">Tema Visual:</label>
+                <button class="btn" id="btnToggleTheme">Modo Oscuro / Claro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GANADOR / FINAL -->
+    <div class="modal-backdrop" id="modalWinner">
+        <div class="modal-card" style="text-align: center;">
+            <div class="winner-box">
+                <div class="winner-crown">👑🏆👑</div>
+                <h2 style="color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px;">¡¡TENEMOS UN
+                    GANADOR!!</h2>
+                <div class="winner-name" id="winnerNameDisplay">Jugador</div>
+                <div class="winner-score" id="winnerScoreDisplay">Se Tragó 0 Gampis</div>
+                <button class="btn btn-primary" id="btnNewRace" style="font-size: 1.1rem; padding: 12px 24px;">🔄 Nuevo
+                    Sorteo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFO -->
+    <div class="modal-backdrop" id="modalInfo">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">ℹ️ Acerca de GAMPI RUSH</div>
+                <button class="modal-close" class="btnCloseModal">&times;</button>
+            </div>
+            <p style="margin-bottom: 12px; line-height: 1.5;">GAMPI RUSH es un minijuego interactivo diseñado para
+                realizar sorteos transparentes y divertidos.</p>
+            <p style="margin-bottom: 12px; line-height: 1.5;"><strong>Transparencia Garantizada:</strong> El algoritmo
+                selecciona al ganador de forma 100% aleatoria ANTES de iniciar la carrera. La animación visual
+                representa progresivamente dicha victoria manteniendo el suspenso hasta el último instante.</p>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== SINTETIZADOR DE AUDIO (WEB AUDIO API) ==================== */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.volume = 0.7;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            }
+
+            playPop() {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(this.volume * 0.4, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playNom() {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(400, this.ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(this.volume * 0.5, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.12);
+            }
+
+            playBeep(freq = 440, duration = 0.15) {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(this.volume * 0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+
+            playVictory() {
+                if (!this.enabled || !this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                        gain.gain.setValueAtTime(this.volume * 0.5, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start();
+                        osc.stop(this.ctx.currentTime + 0.4);
+                    }, idx * 120);
+                });
+            }
+        }
+
+        const audio = new SoundEngine();
+
+        /* ==================== GENERADOR AUTOMÁTICO DE RECURSOS SVG (FALLBACKS) ==================== */
+        const AssetManager = {
+            cache: {},
+
+            // Genera SVG dinámico para una GAMPI simpática
+            getGampiSVG() {
+                if (this.cache['gampi']) return this.cache['gampi'];
+
+                const img = new Image();
+
+                // Intentar cargar la imagen PNG original
+                img.src = 'assets/gampi.png';
+
+                // Si la imagen PNG no existe en assets/items/, genera el SVG de respaldo automáticamente
+                img.onerror = () => {
+                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+            <circle cx="32" cy="32" r="28" fill="#F59E0B" stroke="#D97706" stroke-width="3"/>
+            <circle cx="32" cy="32" r="22" fill="#FBBF24"/>
+            <circle cx="22" cy="26" r="4" fill="#000"/>
+            <circle cx="42" cy="26" r="4" fill="#000"/>
+            <circle cx="24" cy="24" r="1.5" fill="#FFF"/>
+            <circle cx="44" cy="24" r="1.5" fill="#FFF"/>
+            <path d="M 22 38 Q 32 48 42 38" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="16" cy="34" r="3" fill="#EF4444" opacity="0.6"/>
+            <circle cx="48" cy="34" r="3" fill="#EF4444" opacity="0.6"/>
+        </svg>`;
+                    img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+                };
+
+                this.cache['gampi'] = img;
+                return img;
+            },
+
+            // Genera variaciones de personajes caricaturescos
+            getCharacterSVG(index, color) {
+                const key = `char_${index}_${color}`;
+                if (this.cache[key]) return this.cache[key];
+
+                const roles = ['knight', 'wizard', 'archer', 'rogue', 'penguin', 'fox', 'panda', 'frog'];
+                const role = roles[index % roles.length];
+
+                let detail = '';
+                if (role === 'knight') {
+                    detail = `<rect x="16" y="10" width="32" height="12" rx="4" fill="#9CA3AF"/><rect x="22" y="14" width="20" height="4" fill="#1F2937"/>`;
+                } else if (role === 'wizard') {
+                    detail = `<polygon points="32,2 18,18 46,18" fill="#6366F1"/><circle cx="32" cy="10" r="3" fill="#F59E0B"/>`;
+                } else if (role === 'frog') {
+                    detail = `<circle cx="20" cy="12" r="6" fill="#10B981"/><circle cx="44" cy="12" r="6" fill="#10B981"/><circle cx="20" cy="12" r="2" fill="#000"/><circle cx="44" cy="2" r="2" fill="#000"/>`;
+                } else {
+                    detail = `<circle cx="20" cy="12" r="5" fill="#374151"/><circle cx="44" cy="12" r="5" fill="#374151"/>`;
+                }
+
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+                    <!-- Sombra -->
+                    <ellipse cx="32" cy="58" rx="20" ry="5" fill="rgba(0,0,0,0.3)"/>
+                    <!-- Cuerpo -->
+                    <circle cx="32" cy="36" r="20" fill="${color}"/>
+                    ${detail}
+                    <!-- Ojos -->
+                    <circle cx="24" cy="32" r="3" fill="#FFF"/>
+                    <circle cx="40" cy="32" r="3" fill="#FFF"/>
+                    <circle cx="25" cy="32" r="1.5" fill="#000"/>
+                    <circle cx="41" cy="32" r="1.5" fill="#000"/>
+                    <!-- Boca -->
+                    <path d="M 28 42 Q 32 46 36 42" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+                </svg>`;
+
+                const img = new Image();
+                img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+                this.cache[key] = img;
+                return img;
+            }
+        };
+
+        /* ==================== MOTOR DEL JUEGO DE CARRETERA Y ANIMACIONES ==================== */
+        const COLORS = ['#EF4444', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#06B6D4', '#A855F7'];
+
+        class GameEngine {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.players = [];
+                this.gampis = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                this.winnerIndex = -1;
+                this.duration = 60; // Segundos por defecto
+                this.elapsedTime = 0;
+                this.isRunning = false;
+                this.lastFrameTime = 0;
+                this.leader = null;
+
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            resizeCanvas() {
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.canvas.width = rect.width;
+                this.canvas.height = rect.height;
+            }
+
+            // REGLA FUNDAMENTAL: Selección previa e imparcial del ganador
+            prepareGame(playerNames, raceDuration) {
+                this.duration = raceDuration;
+                this.elapsedTime = 0;
+                this.particles = [];
+                this.floatingTexts = [];
+                this.gampis = [];
+
+                // 1. Elegir ganador transparente y aleatorio previamente
+                this.winnerIndex = Math.floor(Math.random() * playerNames.length);
+
+                // 2. Inicializar personajes
+                const margin = 40;
+                this.players = playerNames.map((name, index) => {
+                    const color = COLORS[index % COLORS.length];
+                    return {
+                        id: index,
+                        name: name,
+                        x: margin + Math.random() * (this.canvas.width - margin * 2),
+                        y: margin + Math.random() * (this.canvas.height - margin * 2),
+                        vx: 0,
+                        vy: 0,
+                        score: 0,
+                        color: color,
+                        img: AssetManager.getCharacterSVG(index, color),
+                        targetGampi: null,
+                        bounceOffset: Math.random() * 10,
+                        isWinner: index === this.winnerIndex
+                    };
+                });
+
+                // Spawn de Gampis iniciales
+                for (let i = 0; i < 8; i++) {
+                    this.spawnGampi();
+                }
+            }
+
+            spawnGampi() {
+                const margin = 50;
+                const isGolden = Math.random() < 0.15;
+                this.gampis.push({
+                    id: Math.random(),
+                    x: margin + Math.random() * (this.canvas.width - margin * 2),
+                    y: margin + Math.random() * (this.canvas.height - margin * 2),
+                    pulse: Math.random() * Math.PI,
+                    type: isGolden ? 'golden' : 'normal',
+                    value: isGolden ? 3 : 1
+                });
+            }
+
+            start() {
+                this.isRunning = true;
+                this.lastFrameTime = performance.now();
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            stop() {
+                this.isRunning = false;
+            }
+
+            loop(currentTime) {
+                if (!this.isRunning) return;
+
+                const dt = Math.min((currentTime - this.lastFrameTime) / 1000, 0.1);
+                this.lastFrameTime = currentTime;
+
+                this.elapsedTime += dt;
+
+                this.update(dt);
+                this.render();
+
+                if (this.elapsedTime >= this.duration) {
+                    this.finishGame();
+                } else {
+                    requestAnimationFrame((t) => this.loop(t));
+                }
+            }
+
+            update(dt) {
+                const progress = Math.min(this.elapsedTime / this.duration, 1.0);
+
+                // Asignar objetivos y mover jugadores manteniendo el SUSPENSO
+                this.players.forEach(p => {
+                    // Mantener distancias cercanas entre todos salvo al final
+                    let targetGampi = this.getClosestGampi(p);
+
+                    if (targetGampi) {
+                        const dx = targetGampi.x - p.x;
+                        const dy = targetGampi.y - p.y;
+                        const dist = Math.hypot(dx, dy);
+
+                        // El ganador predeterminado obtiene un ligero boost progresivo en la recta final (> 80% tiempo)
+                        let speedMultiplier = 120 + Math.sin(this.elapsedTime * 5 + p.id) * 30;
+                        if (p.isWinner && progress > 0.75) {
+                            speedMultiplier *= 1.4;
+                        }
+
+                        if (dist > 5) {
+                            p.vx = (dx / dist) * speedMultiplier;
+                            p.vy = (dy / dist) * speedMultiplier;
+                        }
+
+                        // Colisión con Gampi
+                        if (dist < 25) {
+                            this.eatGampi(p, targetGampi);
+                        }
+                    }
+
+                    // Movimiento orgánico
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+
+                    // Limitar a los bordes de la arena
+                    p.x = Math.max(30, Math.min(this.canvas.width - 30, p.x));
+                    p.y = Math.max(30, Math.min(this.canvas.height - 30, p.y));
+
+                    p.bounceOffset += dt * 8;
+                });
+
+                // Actualizar partículas
+                this.particles.forEach((pt, i) => {
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.alpha -= dt * 1.5;
+                    if (pt.alpha <= 0) this.particles.splice(i, 1);
+                });
+
+                // Actualizar textos flotantes "+1"
+                this.floatingTexts.forEach((ft, i) => {
+                    ft.y -= dt * 40;
+                    ft.alpha -= dt * 1.2;
+                    if (ft.alpha <= 0) this.floatingTexts.splice(i, 1);
+                });
+
+                // Actualizar Líder
+                this.updateLeader();
+            }
+
+            getClosestGampi(player) {
+                if (this.gampis.length === 0) return null;
+                return this.gampis.reduce((closest, g) => {
+                    const d1 = Math.hypot(g.x - player.x, g.y - player.y);
+                    const d2 = Math.hypot(closest.x - player.x, closest.y - player.y);
+                    return d1 < d2 ? g : closest;
+                }, this.gampis[0]);
+            }
+
+            eatGampi(player, gampi) {
+                this.gampis = this.gampis.filter(g => g.id !== gampi.id);
+                player.score += gampi.value;
+
+                // Sonidos diferenciados
+                if (gampi.type === 'golden') {
+                    audio.playBeep(880, 0.2); // Tono más alto para premio dorado
+                } else {
+                    audio.playNom();
+                }
+
+                // Texto flotante personalizado según los puntos
+                this.floatingTexts.push({
+                    text: gampi.type === 'golden' ? '+3 ✨' : '+1',
+                    x: player.x,
+                    y: player.y - 20,
+                    color: gampi.type === 'golden' ? '#FBBF24' : '#10B981',
+                    alpha: 1.0
+                });
+
+                // Partículas de color dorado o verde
+                const particleColor = gampi.type === 'golden' ? '#FBBF24' : '#F59E0B';
+                for (let i = 0; i < (gampi.type === 'golden' ? 12 : 6); i++) {
+                    this.particles.push({
+                        x: player.x,
+                        y: player.y,
+                        vx: (Math.random() - 0.5) * 200,
+                        vy: (Math.random() - 0.5) * 200,
+                        color: particleColor,
+                        radius: 3 + Math.random() * 3,
+                        alpha: 1.0
+                    });
+                }
+
+                this.spawnGampi();
+            }
+
+            updateLeader() {
+                if (this.players.length === 0) return;
+                const sorted = [...this.players].sort((a, b) => b.score - a.score);
+                this.leader = sorted[0];
+
+                const hudLeader = document.getElementById('hudLeader');
+                if (hudLeader && this.leader) {
+                    hudLeader.innerHTML = `👑 Líder: ${this.leader.name} (${this.leader.score})`;
+                }
+            }
+
+            render() {
+                // Fondo
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Patrón de césped RPG
+                this.ctx.fillStyle = '#111827';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Dibujar Gampis
+                // Dentro del foreach de this.gampis.forEach(g => ...):
+                const gampiImg = AssetManager.getGampiSVG();
+                this.gampis.forEach(g => {
+                    g.pulse += 0.05;
+                    const scale = 1 + Math.sin(g.pulse) * 0.08;
+                    const size = (g.type === 'golden' ? 40 : 32) * scale;
+
+                    this.ctx.save();
+                    if (g.type === 'golden') {
+                        // Añadir resplandor dorado
+                        this.ctx.shadowColor = '#FBBF24';
+                        this.ctx.shadowBlur = 15;
+                    }
+                    this.ctx.drawImage(gampiImg, g.x - size / 2, g.y - size / 2, size, size);
+                    this.ctx.restore();
+                });
+
+                // Dibujar Personajes
+                this.players.forEach(p => {
+                    const bounceY = Math.sin(p.bounceOffset) * 4;
+                    const size = 42;
+
+                    // Dibujar imagen del avatar
+                    this.ctx.drawImage(p.img, p.x - size / 2, p.y - size / 2 + bounceY, size, size);
+
+                    // Nombre del jugador
+                    this.ctx.fillStyle = '#FFFFFF';
+                    this.ctx.font = 'bold 12px var(--font-family)';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(p.name, p.x, p.y - size / 2 - 6 + bounceY);
+
+                    // Puntuación mini badge
+                    this.ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    this.ctx.fillRect(p.x - 14, p.y + size / 2 + bounceY - 4, 28, 14);
+                    this.ctx.fillStyle = '#F59E0B';
+                    this.ctx.font = 'bold 10px var(--font-family)';
+                    this.ctx.fillText(p.score, p.x, p.y + size / 2 + bounceY + 6);
+                });
+
+                // Dibujar Partículas
+                this.particles.forEach(pt => {
+                    this.ctx.save();
+                    this.ctx.globalAlpha = pt.alpha;
+                    this.ctx.fillStyle = pt.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.restore();
+                });
+
+                // Dibujar Textos Flotantes
+                this.floatingTexts.forEach(ft => {
+                    this.ctx.save();
+                    this.ctx.globalAlpha = ft.alpha;
+                    this.ctx.fillStyle = ft.color;
+                    this.ctx.font = 'bold 16px var(--font-family)';
+                    this.ctx.fillText(ft.text, ft.x, ft.y);
+                    this.ctx.restore();
+                });
+            }
+
+            finishGame() {
+                this.stop();
+                const winner = this.players[this.winnerIndex];
+
+                // Sonido de victoria y confeti
+                audio.playVictory();
+                triggerConfetti();
+
+                // Mostrar Modal de Ganador
+                document.getElementById('winnerNameDisplay').textContent = winner.name;
+                document.getElementById('winnerScoreDisplay').textContent = `¡Se Tragó un total de  ${winner.score} Gampis!`;
+                document.getElementById('modalWinner').classList.add('active');
+
+                // Guardar en Historial
+                saveHistoryRecord(winner.name, winner.score, this.players.length);
+            }
+        }
+
+        /* ==================== CONFETI Y EFECTOS ==================== */
+        function triggerConfetti() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 400,
+                    vy: (Math.random() - 0.5) * 400 - 100,
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    radius: 4 + Math.random() * 4,
+                    alpha: 1.0
+                });
+            }
+
+            let duration = 2.5;
+            let last = performance.now();
+            function renderConfetti(now) {
+                const dt = (now - last) / 1000;
+                last = now;
+                duration -= dt;
+
+                particles.forEach(p => {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 200 * dt; // Gravedad
+                    p.alpha -= dt * 0.4;
+
+                    if (p.alpha > 0) {
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(p.x, p.y, p.radius, p.radius);
+                        ctx.restore();
+                    }
+                });
+
+                if (duration > 0) {
+                    requestAnimationFrame(renderConfetti);
+                }
+            }
+            requestAnimationFrame(renderConfetti);
+        }
+
+        /* ==================== CONTROLADOR DE LA APLICACIÓN Y UI ==================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('gameCanvas');
+            const game = new GameEngine(canvas);
+
+            // Elementos UI
+            const playerListInput = document.getElementById('playerList');
+            const btnStartGame = document.getElementById('btnStartGame');
+            const btnClearList = document.getElementById('btnClearList');
+            const btnLoadDemo = document.getElementById('btnLoadDemo');
+            const btnSoundToggle = document.getElementById('btnSoundToggle');
+            const btnFullscreen = document.getElementById('btnFullscreen');
+
+            const countdownOverlay = document.getElementById('countdownOverlay');
+            const countdownText = document.getElementById('countdownText');
+            const hudTimer = document.getElementById('hudTimer');
+
+            // Configuración
+            let configDuration = 60;
+
+            // Iniciar Audio en la primera interacción
+            document.body.addEventListener('click', () => audio.init(), { once: true });
+
+            // Cargar Demo de Jugadores
+            btnLoadDemo.addEventListener('click', () => {
+                const demoNames = ['Adriano', 'Carlos', 'Pedro', 'Juan', 'Miguel', 'Elena', 'Sofia', 'Lucas', 'Mateo', 'Gabriel', 'Valeria', 'Camila', 'Daniel', 'Luffy', 'Zoro', 'Nami', 'Goku', 'Vegeta', 'Link', 'Zelda'];
+                playerListInput.value = demoNames.join('\n');
+            });
+
+            btnClearList.addEventListener('click', () => {
+                playerListInput.value = '';
+            });
+
+            // Sonido Toggle
+            btnSoundToggle.addEventListener('click', () => {
+                audio.enabled = !audio.enabled;
+                btnSoundToggle.textContent = audio.enabled ? '🔊 Sonido' : '🔇 Mute';
+            });
+
+            // Pantalla Completa
+            btnFullscreen.addEventListener('click', () => {
+                const elem = document.getElementById('gameViewport');
+                if (!document.fullscreenElement) {
+                    elem.requestFullscreen().catch(err => alert(err.message));
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+
+            // Iniciar Carrera
+            btnStartGame.addEventListener('click', () => {
+                const prizeText = document.getElementById('prizeInput').value.trim() || 'Cofre Sorpresa';
+                document.getElementById('hudPrize').textContent = `🎁 Premio: ${prizeText}`;
+                const rawLines = playerListInput.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+
+                if (rawLines.length < 2) {
+                    alert('¡Ingresa al menos 2 jugadores para iniciar el sorteo!');
+                    return;
+                }
+
+                // Preparar Juego
+                game.prepareGame(rawLines, configDuration);
+
+                // Ejecutar Conteo Regresivo
+                let count = 3;
+                countdownOverlay.classList.add('active');
+                countdownText.textContent = count;
+                audio.playBeep(600);
+
+                const timer = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        countdownText.textContent = count;
+                        audio.playBeep(600);
+                    } else if (count === 0) {
+                        countdownText.textContent = '¡¡A COMER GAMPIS!!';
+                        audio.playBeep(900, 0.3);
+                    } else {
+                        clearInterval(timer);
+                        countdownOverlay.classList.remove('active');
+                        game.start();
+                        startHUDTimer();
+                    }
+                }, 1000);
+            });
+
+            // Actualizador HUD del Tiempo
+            function startHUDTimer() {
+                const hudInterval = setInterval(() => {
+                    if (!game.isRunning) {
+                        clearInterval(hudInterval);
+                        return;
+                    }
+                    const remaining = Math.max(0, Math.ceil(game.duration - game.elapsedTime));
+                    const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+                    const secs = String(remaining % 60).padStart(2, '0');
+                    hudTimer.textContent = `⏱️ Tiempo: ${mins}:${secs}`;
+                }, 200);
+            }
+
+            // MODALES Y SU MANEJO
+            setupModals();
+            setupSettings();
+            renderHistory();
+        });
+
+        /* ==================== SISTEMA DE MODALES ==================== */
+        function setupModals() {
+            const modals = {
+                btnSettings: 'modalSettings',
+                btnHistory: 'modalHistory',
+                btnInfo: 'modalInfo'
+            };
+
+            Object.entries(modals).forEach(([btnId, modalId]) => {
+                document.getElementById(btnId).addEventListener('click', () => {
+                    document.getElementById(modalId).classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.modal-close, #btnNewRace').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+                });
+            });
+        }
+
+        /* ==================== SISTEMA DE CONFIGURACIÓN ==================== */
+        function setupSettings() {
+            const cfgDuration = document.getElementById('cfgDuration');
+            const cfgDurationVal = document.getElementById('cfgDurationVal');
+            const cfgVolume = document.getElementById('cfgVolume');
+            const cfgVolumeVal = document.getElementById('cfgVolumeVal');
+            const btnToggleTheme = document.getElementById('btnToggleTheme');
+
+            cfgDuration.addEventListener('input', (e) => {
+                cfgDurationVal.textContent = `${e.target.value}s`;
+            });
+
+            cfgVolume.addEventListener('input', (e) => {
+                cfgVolumeVal.textContent = `${e.target.value}%`;
+                audio.volume = e.target.value / 100;
+            });
+
+            btnToggleTheme.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+            });
+        }
+
+        /* ==================== HISTORIAL EN LOCALSTORAGE ==================== */
+        function saveHistoryRecord(winner, gampis, totalPlayers) {
+            const history = JSON.parse(localStorage.getItem('gampi_history') || '[]');
+            const now = new Date();
+            const record = {
+                date: now.toLocaleDateString(),
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                winner: winner,
+                gampis: gampis,
+                players: totalPlayers
+            };
+            history.unshift(record);
+            localStorage.setItem('gampi_history', JSON.stringify(history.slice(0, 20))); // Máximo 20 registros
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('gampi_history') || '[]');
+            const container = document.getElementById('historyContent');
+
+            if (history.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-secondary);">No hay sorteos registrados aún.</p>`;
+                return;
+            }
+
+            let html = `<table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Ganador</th>
+                        <th>Gampis</th>
+                        <th>Jugadores</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            history.forEach(item => {
+                html += `<tr>
+                    <td>${item.date}</td>
+                    <td>${item.time}</td>
+                    <td style="color: var(--accent-gold); font-weight: bold;">${item.winner}</td>
+                    <td>${item.gampis}</td>
+                    <td>${item.players}</td>
+                </tr>`;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+
+            document.getElementById('btnClearHistory').onclick = () => {
+                localStorage.removeItem('gampi_history');
+                renderHistory();
+            };
+        }
+    </script>
+</body>
+
+</html>
